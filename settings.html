@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+    <title>Settings</title>
+</head>
+<body class="min-h-screen bg-white text-red-600 antialiased">
+    <h1 class="text-sm font-semibold uppercase tracking-[0.35em] text-red-400"
+    >Settings</h1>
+    <section
+    id="carSettings"
+    >
+    <h2>My Car</h2>
+    <div>
+     <input
+    placeholder="Enter Current Gas Prices (AVG)"
+    id="gasPrice"
+    >
+     <button
+    id="saveGasPrice"
+    onclick="saveGasPrice()"
+    >Save</button>
+    </div>
+    <div>
+    <input
+    placeholder="Enter Fuel Economy"
+    id="fuelEconomy"
+    >
+    <button
+    id="saveFuelEconomy"
+    onclick="saveFuelEconomy()"
+    >Save</button>
+    </div>
+    </section>
+</body>
+<script>
+    const gasPrice = document.getElementById("gasPrice");
+    const fuelEconomy = document.getElementById("fuelEconomy");
+    
+
+    /* Set Values to inputs */
+    if(localStorage.getItem("gasPrice")){
+    document.querySelector('#gasPrice').value = localStorage.getItem("gasPrice");
+    }
+
+    if(localStorage.getItem("fuelEconomy")){
+    document.querySelector('#fuelEconomy').value = localStorage.getItem("fuelEconomy");
+    }
+
+    function saveGasPrice(){
+        if(!gasPrice.value){
+            gasPrice.value = 0;
+        }
+
+        localStorage.setItem("gasPrice", gasPrice.value);
+        alert(`Gas Price set to ${localStorage.getItem("gasPrice")} successfully.`)
+    }
+
+    function saveFuelEconomy(){
+        if(!fuelEconomy.value){
+            fuelEconomy.value = 0;
+        }
+
+        localStorage.setItem("fuelEconomy", fuelEconomy.value);
+        alert(`Fuel Economy set to ${localStorage.getItem("fuelEconomy")} successfully.`)
+    }
+
+</script>
+</html>

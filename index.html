@@ -4,26 +4,33 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
     <title>DashCal</title>
 </head>
 <body class="min-h-screen bg-white text-red-600 antialiased">
     <main class="mx-auto flex min-h-screen w-full max-w-lg justify-center px-4 py-8 sm:px-6 lg:px-8">
         <section class="px-4">
-            <header class="mb-6 flex items-start justify-between gap-4">
-                <div class="text-center sm:text-left">
+            <header class="mb-6">
+                <div class="flex justify-end">
+                    <button
+                        id="settings"
+                        type="button"
+                        class="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-full border border-red-100 bg-red-50 text-red-500 shadow-sm transition hover:bg-red-100 hover:shadow-md"
+                        aria-label="Settings"
+                        title="Settings"
+                        onclick="location.href ='./settings.html'"
+                    >
+                        <span class="material-symbols-outlined text-2xl leading-none">settings</span>
+                    </button>
+                </div>
+
+                <div class="text-left">
                     <p class="text-sm font-semibold uppercase tracking-[0.35em] text-red-400">DashCal</p>
                     <h1 class="mt-3 text-4xl font-black tracking-tight text-red-600 sm:text-5xl">Worth it or not?</h1>
-                    <p class="mt-3 text-base leading-7 text-red-400 sm:text-lg">Enter the order payout and distance to see the dollars per km at a glance.</p>
+                    <p class="mt-3 text-base leading-7 text-red-400 sm:text-lg">Enter the order payout and distance to see the dollars per km instantly.</p>
                 </div>
-<!--                 <button
-                    id="question"
-                    type="button"
-                    class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-red-100 bg-red-50 text-lg font-black text-red-500 transition hover:bg-red-100 hover:shadow-md"
-                    aria-label="Help"
-                    title="Help"
-                >
-                    ?
-                </button> -->
             </header>
 
             <div class="space-y-4">
@@ -58,6 +65,22 @@
                     </div>
                 </label>
 
+                <div
+                id="switchFuelCostDiv"
+                class="mt-2 flex items-center justify-between rounded-2xl border border-red-100 bg-red-50/60 px-4 py-3 shadow-sm shadow-red-100"
+                >
+                    <h1 class="text-base font-semibold text-red-600">Factor in fuel costs</h1>
+                    <label class="switchFuelCost relative inline-flex h-7 w-12 items-center">
+                        <input 
+                        type="checkbox" 
+                        id="fuelCostSwitch"
+                        checked="True"
+                        class="peer sr-only"
+                        >
+                        <span class="slider absolute inset-0 cursor-pointer rounded-full bg-red-200 transition duration-200 before:absolute before:left-1 before:top-1 before:h-5 before:w-5 before:rounded-full before:bg-white before:shadow-sm before:transition before:duration-200 peer-checked:bg-red-500 peer-checked:before:translate-x-5"></span>
+                        </label>
+                </div>
+
                 <div id="btn_div" class="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-2">
                     <button
                         id="calculate"
@@ -83,9 +106,11 @@
     <script>
         const price = document.getElementById("dollar_amt");
         const distance = document.getElementById("km_amt");
+        const fuelCostSwitch = document.querySelector("#fuelCostSwitch");
         const calculateBtn = document.getElementById("calculate");
         const clearBtn = document.getElementById("clear");
         const result = document.getElementById("result");
+
 
         calculateBtn.addEventListener("click", () => {
             if (!price.value || !distance.value || parseFloat(distance.value) === 0) {
@@ -93,7 +118,22 @@
                 return;
             }
 
-            const total = price.value / distance.value;
+            let fuelCost = 0;
+
+            if(fuelCostSwitch.checked){
+                const storedGasPrice = localStorage.getItem("gasPrice");
+                const storedFuelEconomy = localStorage.getItem("fuelEconomy");
+
+                if( storedGasPrice && storedFuelEconomy ){
+                    fuelCost = parseFloat(distance.value) * parseFloat(storedGasPrice) * (parseFloat(storedFuelEconomy) / 100);
+                    console.log(fuelCost);
+                } else {
+                    alert("Update the gas price and fuel economy in settings.")
+                    fuelCostSwitch.checked = false;
+                }
+            }
+
+            const total = (price.value  / distance.value) - fuelCost;
             const formattedTotal = Number(total).toFixed(2);
 
             if(parseFloat(total) >= 2.00){
